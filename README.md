@@ -80,3 +80,69 @@ medical-website/
 ## 许可证
 
 本项目采用 MIT 许可证 - 查看 LICENSE 文件了解详情
+
+# Medical NLP Box - ChromaDB Version for Windows
+
+This is a Windows-compatible version of the Medical NLP Box project, using ChromaDB instead of Milvus for vector storage.
+
+## Features
+
+- **Medical Abbreviation Expansion**: Expand medical abbreviations to their full forms
+- **Medical Term Standardization**: Convert medical terms to standardized SNOMED-CT concepts
+- **Named Entity Recognition**: Identify medical entities in text
+- **Medical Text Correction**: Fix spelling and formatting issues in medical text
+- **Medical Text Generation**: Generate medical notes and reports
+
+## Setup Instructions for Windows
+
+1. **Run the setup script**
+
+   ```
+   setup_windows.bat
+   ```
+
+   This will:
+   - Create a Python virtual environment
+   - Install dependencies from requirements_win.txt
+   - Create necessary directories
+
+2. **Activate the virtual environment**
+
+   ```
+   .\venv\Scripts\activate
+   ```
+
+3. **Create the vector database**
+
+   ```
+   python backend/tools/create_chromadb.py
+   ```
+
+4. **Start the backend server**
+
+   ```
+   python backend/main.py
+   ```
+
+5. **Start the frontend (in another terminal)**
+
+   ```
+   cd frontend
+   npm install
+   npm start
+   ```
+
+## Environment Variables
+
+You may need to create a `.env` file with the following variables:
+
+```
+# Optional OpenAI API key (if using OpenAI embeddings)
+OPENAI_API_KEY=your_key
+```
+
+## Troubleshooting
+
+- If you encounter issues with ChromaDB, try deleting the `backend/db/chromadb` directory and recreating the database
+- Make sure sentence-transformers and torch are properly installed with CPU support
+- Check that the collection names match between the database creation script and the service classes

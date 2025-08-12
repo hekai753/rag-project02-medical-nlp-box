@@ -1,10 +1,12 @@
-from pymilvus import MilvusClient
+import chromadb
 from dotenv import load_dotenv
 from utils.embedding_factory import EmbeddingFactory
 from utils.embedding_config import EmbeddingProvider, EmbeddingConfig
 import os
 from typing import List, Dict
 import logging
+# 设置环境变量以解决protobuf问题
+os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -20,7 +22,9 @@ class StdService:
     def __init__(self, 
                  provider="huggingface",
                  model="BAAI/bge-m3",
-                 db_path="db/snomed_bge_m3.db",
+                 # db_path="db/snomed_bge_m3_chinese.db",
+                 db_path="db/snomed_bge_m3_new.db",
+                 # collection_name="concepts_with_chinese"):
                  collection_name="concepts_only_name"):
         """
         初始化标准化服务
@@ -28,7 +32,7 @@ class StdService:
         Args:
             provider: 嵌入模型提供商 (openai/bedrock/huggingface)
             model: 使用的模型名称
-            db_path: Milvus 数据库路径
+            db_path: ChromaDB 数据库路径
             collection_name: 集合名称
         """
         # 根据 provider 字符串匹配正确的枚举值
@@ -49,10 +53,24 @@ class StdService:
         )
         self.embedding_func = EmbeddingFactory.create_embedding_function(config)
         
-        # 连接 Milvus
-        self.client = MilvusClient(db_path)
+        # 连接 ChromaDB
+        self.db_path = db_path
         self.collection_name = collection_name
-        self.client.load_collection(self.collection_name)
+        
+        # 确保数据库目录存在
+        os.makedirs(db_path, exist_ok=True)
+        
+        # 初始化客户端
+        self.client = chromadb.PersistentClient(path=db_path)
+        
+        try:
+            # 尝试获取集合
+            self.collection = self.client.get_collection(name=collection_name)
+            logger.info(f"Successfully connected to collection: {collection_name}")
+        except Exception as e:
+            logger.warning(f"Collection {collection_name} not found: {e}")
+            logger.info(f"Collections available: {[c.name for c in self.client.list_collections()]}")
+            raise ValueError(f"Collection {collection_name} not found in database")
 
     def search_similar_terms(self, query: str, limit: int = 5) -> List[Dict]:
         """
@@ -77,39 +95,39 @@ class StdService:
         # 获取查询的向量表示
         query_embedding = self.embedding_func.embed_query(query)
         
-        # 设置搜索参数
-        search_params = {
-            "collection_name": self.collection_name,
-            "data": [query_embedding],
-            "limit": limit,
-            "output_fields": [
-                "concept_id", "concept_name", "domain_id", 
-                "vocabulary_id", "concept_class_id", "standard_concept",
-                "concept_code", "synonyms"
-            ],
-            # "filter": "domain_id == 'Condition'"
-        }
+        # 获取查询的向量表示
+        query_embedding = self.embedding_func.embed_query(query)
         
         # 搜索相似项
-        search_result = self.client.search(**search_params)
+        search_result = self.collection.query(
+            query_embeddings=[query_embedding],
+            n_results=limit,
+            include=["metadatas", "distances", "documents"]
+        )
 
         results = []
-        for hit in search_result[0]:
+        for i in range(len(search_result["ids"][0])):
+            metadata = search_result["metadatas"][0][i]
+            distance = search_result["distances"][0][i]
+
+            logger.warning(f"metadata {metadata}")
+            
             results.append({
-                "concept_id": hit['entity'].get('concept_id'),
-                "concept_name": hit['entity'].get('concept_name'),
-                "domain_id": hit['entity'].get('domain_id'),
-                "vocabulary_id": hit['entity'].get('vocabulary_id'),
-                "concept_class_id": hit['entity'].get('concept_class_id'),
-                "standard_concept": hit['entity'].get('standard_concept'),
-                "concept_code": hit['entity'].get('concept_code'),
-                "synonyms": hit['entity'].get('synonyms'),
-                "distance": float(hit['distance'])
+                "concept_id": metadata.get("concept_id"),
+                "concept_name": metadata.get("concept_name"),
+                "domain_id": metadata.get("domain_id"),
+                "vocabulary_id": metadata.get("vocabulary_id"),
+                "concept_class_id": metadata.get("concept_class_id"),
+                "standard_concept": metadata.get("standard_concept"),
+                "concept_code": metadata.get("concept_code"),
+                "synonyms": metadata.get("synonyms", ""),
+                "chinese_translation": metadata.get("chinese_translation", ""),
+                "distance": float(distance)
             })
 
         return results
 
     def __del__(self):
-        """清理资源，释放集合"""
-        if hasattr(self, 'client') and hasattr(self, 'collection_name'):
-            self.client.release_collection(self.collection_name)
+        """清理资源"""
+        # ChromaDB 不需要显式释放资源，客户端会自动关闭
+        pass

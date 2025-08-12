@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { EmbeddingOptions, TextInput } from '../components/shared/ModelOptions';
+import API_ENDPOINTS from '../config/api';
 
 const StdPage = () => {
   const [input, setInput] = useState('');
@@ -26,8 +27,8 @@ const StdPage = () => {
   const [embeddingOptions, setEmbeddingOptions] = useState({
     provider: 'huggingface',
     model: 'BAAI/bge-m3',
-    dbName: 'snomed_bge_m3',
-    collectionName: 'concepts_only_name'
+    dbName: 'snomed_bge_m3_chinese',
+    collectionName: 'concepts_with_chinese'
   });
 
   const handleOptionChange = (e) => {
@@ -69,7 +70,7 @@ const StdPage = () => {
     setError('');
     setResult('');
     try {
-      const response = await fetch('http://172.20.116.213:8000/api/std', {
+      const response = await fetch(API_ENDPOINTS.STD, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

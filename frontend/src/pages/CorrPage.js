@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { LLMOptions, TextInput } from '../components/shared/ModelOptions';
+import API_ENDPOINTS from '../config/api';
 
 const CorrPage = () => {
   const [input, setInput] = useState('');
@@ -9,8 +10,10 @@ const CorrPage = () => {
   
   // LLM options
   const [llmOptions, setLlmOptions] = useState({
-    provider: 'ollama',
-    model: 'qwen2.5:7b'
+    provider: 'siliconflow',
+    // provider: 'ollama',
+    model: 'deepseek-ai/DeepSeek-R1'
+    // model: 'qwen2.5:7b'
   });
 
   const handleLlmOptionChange = (e) => {
@@ -24,7 +27,7 @@ const CorrPage = () => {
   const handleSubmit = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://172.20.116.213:8000/api/corr', {
+      const response = await fetch(API_ENDPOINTS.CORR, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -41,7 +41,9 @@ class AbbrService:
             return StdService(
                 provider=embedding_options.get("provider", "huggingface"),
                 model=embedding_options.get("model", "BAAI/bge-m3"),
-                db_path=f"db/{embedding_options.get('dbName', 'snomed_bge_m3')}.db",
+                # db_path=f"db/{embedding_options.get('dbName', 'snomed_bge_m3_chinese')}.db",
+                db_path=f"db/{embedding_options.get('dbName', 'snomed_bge_m3_new')}.db",
+                # collection_name=embedding_options.get("collectionName", "concepts_with_chinese")
                 collection_name=embedding_options.get("collectionName", "concepts_only_name")
             )
         except Exception as e:

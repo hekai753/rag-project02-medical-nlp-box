@@ -1,5 +1,6 @@
 from langchain_community.llms import Ollama
 from langchain.chat_models import ChatOpenAI
+from langchain_community.llms import OpenAI
 from langchain.prompts import ChatPromptTemplate
 from typing import Dict, List
 import os
@@ -32,6 +33,9 @@ class GenService:
         """
         provider = llm_options.get("provider", "ollama")
         model = llm_options.get("model", "llama3.1:8b")
+
+        api_key = os.getenv("SILICONFLOW_API_KEY")
+        logger.info("模型提供商: %s, API密钥(部分): %s", provider, api_key[:8] if api_key else "None")
         
         if provider == "ollama":
             return Ollama(model=model)
@@ -40,6 +44,13 @@ class GenService:
                 model=model,
                 temperature=0.7,  # 稍微提高温度以获得更有创意的输出
                 api_key=os.getenv("OPENAI_API_KEY")
+            )
+        elif provider == "siliconflow":
+            return OpenAI(
+                model=model,
+                temperature=0,
+                base_url='https://api.siliconflow.cn/v1',
+                api_key=os.getenv("SILICONFLOW_API_KEY")
             )
         else:
             raise ValueError(f"Unsupported LLM provider: {provider}")

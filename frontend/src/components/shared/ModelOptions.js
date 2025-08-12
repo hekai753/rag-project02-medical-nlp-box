@@ -4,7 +4,8 @@ import React from 'react';
 export const LLMOptions = ({ options, onChange }) => {
   const llmProviders = {
     ollama: 'Ollama',
-    openai: 'OpenAI'
+    openai: 'OpenAI',
+    siliconflow: 'Siliconflow',
   };
 
   return (
