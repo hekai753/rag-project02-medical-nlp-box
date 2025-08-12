@@ -1,5 +1,6 @@
 from langchain_community.llms import Ollama
 from langchain.chat_models import ChatOpenAI
+from langchain_community.llms import OpenAI
 from langchain.prompts import ChatPromptTemplate
 from typing import Dict
 from services.std_service import StdService
@@ -76,6 +77,13 @@ class AbbrService:
                 temperature=0,
                 api_key=os.getenv("OPENAI_API_KEY")
             )
+        elif provider == "siliconflow":
+            return OpenAI(
+                model=model,
+                temperature=0,
+                base_url='https://api.siliconflow.cn/v1',
+                api_key=os.getenv("SILICONFLOW_API_KEY")
+            )
         else:
             raise ValueError(f"Unsupported LLM provider: {provider}")
         
@@ -98,10 +106,10 @@ class AbbrService:
         llm = self._get_llm(llm_options)
         
         prompt = ChatPromptTemplate.from_messages([
-            ("system", "You job is to simply return the input with ALL abbreviations in medical domain replaced with their expanded forms."),
-            ("system", "Input consist of clinical notes. Keep all occurrences of ___ in the output."),
-            ("system", "Do NOT include supplementary messages like -> Here are the expanded abbreviations: I only want the output as a string."),
-            ("system", "Do NOT spell out numbers, leave them as digits."),
+            ("system", "你的工作是将输入内容中所有医疗领域的缩写词替换为它们的完整形式后返回。"),
+            ("system", "输入内容为临床记录。请保留输出中所有的___符号。"),
+            ("system", "不要包含补充信息，如-> 以下是扩展后的缩写词：我只需要输出为一个字符串。"),
+            ("system", "不要将数字拼写出来，保持为数字形式。"),
             ("human", "{input}"),
         ])
         
@@ -169,4 +177,4 @@ class AbbrService:
             }
         except Exception as e:
             logger.error(f"Error in llm_rank_query_db: {str(e)}")
-            raise ValueError(f"Failed to process abbreviation expansion: {str(e)}") 
+            raise ValueError(f"Failed to process abbreviation expansion: {str(e)}")

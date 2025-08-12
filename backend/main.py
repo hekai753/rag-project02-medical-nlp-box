@@ -6,6 +6,8 @@ from services.std_service import StdService
 from services.abbr_service import AbbrService
 from services.corr_service import CorrService
 from services.gen_service import GenService
+from services.finance_std_service import FinanceStdService
+from services.finance_ner_service import FinanceNERService
 from typing import List, Dict, Optional, Literal, Union, Any
 import logging
 
@@ -27,10 +29,14 @@ app.add_middleware(
 
 # 初始化各个服务
 ner_service = NERService()  # 命名实体识别服务
-standardization_service = StdService()  # 术语标准化服务
+standardization_service = StdService()  # 医疗术语标准化服务
+finance_standardization_service = FinanceStdService()  # 金融术语标准化服务
+finance_ner_service = FinanceNERService()  # 金融命名实体识别服务
 abbr_service = AbbrService()  # 缩写扩展服务
 gen_service = GenService()  # 文本生成服务
 corr_service = CorrService()  # 拼写纠正服务
+
+logger.info("所有服务初始化完成，应用已准备就绪")
 
 # 基础模型类
 class BaseInputModel(BaseModel):
@@ -160,21 +166,79 @@ class GenInput(BaseInputModel):
         description="生成方法"
     )
 
-# API 端点：术语标准化
-@app.post("/api/std")
-async def standardization(input: TextInput):
+# API 端点：金融命名实体识别
+@app.post("/api/ner/finance")
+async def finance_ner(input: TextInput):
+    """
+    金融术语命名实体识别API端点
+    识别输入金融文本中的命名实体
+    
+    Args:
+        input: TextInput - 包含输入文本和配置选项的请求体
+    
+    Returns:
+        dict: 包含命名实体识别结果的响应
+    
+    Raises:
+        HTTPException: 处理过程中发生错误时抛出
+    """
     try:
         # 记录请求信息
-        logger.info(f"Received request: text={input.text}, options={input.options}, embeddingOptions={input.embeddingOptions}")
+        logger.info(f"收到金融命名实体识别请求: 文本='{input.text}', 选项={input.options}")
+
+        # 配置术语类型
+        term_types = []
+        if input.termTypes:
+            term_types = [k for k, v in input.termTypes.items() if v]
+        logger.debug(f"术语类型配置: {term_types}")
+
+        # 进行金融命名实体识别
+        logger.info(f"开始金融命名实体识别")
+        ner_results = finance_ner_service.process(input.text, input.options, term_types)
+        logger.info(f"金融命名实体识别完成")
+
+        # 返回结果
+        return {
+            "success": True,
+            "data": ner_results,
+            "message": "金融命名实体识别成功"
+        }
+    except Exception as e:
+        logger.error(f"金融命名实体识别失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"金融命名实体识别失败: {str(e)}")
+
+# API 端点：医疗术语标准化
+@app.post("/api/std/medical")
+async def medical_standardization(input: TextInput):
+    """
+    医疗术语标准化API端点
+    将输入的医疗文本中的术语标准化为标准医疗术语
+    
+    Args:
+        input: TextInput - 包含输入文本和配置选项的请求体
+    
+    Returns:
+        dict: 包含标准化结果的响应
+    
+    Raises:
+        HTTPException: 处理过程中发生错误时抛出
+    """
+    try:
+        # 记录请求信息
+        logger.info(f"收到医疗术语标准化请求: 文本='{input.text}', 选项={input.options}, 嵌入配置={input.embeddingOptions}")
 
         # 配置术语类型
         all_medical_terms = input.options.pop('allMedicalTerms', False)
         term_types = {'allMedicalTerms': all_medical_terms}
+        logger.debug(f"术语类型配置: {term_types}")
 
         # 进行命名实体识别
+        logger.info(f"开始命名实体识别")
         ner_results = ner_service.process(input.text, input.options, term_types)
+        logger.info(f"命名实体识别完成")
 
         # 初始化标准化服务
+        logger.info(f"初始化医疗标准化服务: 提供商={input.embeddingOptions.provider}, 模型={input.embeddingOptions.model}")
         standardization_service = StdService(
             provider=input.embeddingOptions.provider,
             model=input.embeddingOptions.model,
@@ -185,9 +249,11 @@ async def standardization(input: TextInput):
         # 获取识别到的实体
         entities = ner_results.get('entities', [])
         if not entities:
-            return {"message": "No medical terms have been recognized", "standardized_terms": []}
+            logger.warning(f"未识别到任何医疗术语")
+            return {"message": "未识别到任何医疗术语", "standardized_terms": []}
 
         # 标准化每个实体
+        logger.info(f"开始标准化 {len(entities)} 个识别到的实体")
         standardized_results = []
         for entity in entities:
             std_result = standardization_service.search_similar_terms(entity['word'])
@@ -196,15 +262,142 @@ async def standardization(input: TextInput):
                 "entity_group": entity['entity_group'],
                 "standardized_results": std_result
             })
+            logger.debug(f"标准化实体 '{entity['word']}' 完成")
+
+        logger.info(f"医疗术语标准化完成，共处理 {len(entities)} 个术语")
+        return {
+            "message": "医疗术语标准化成功完成",
+            "original_text": input.text,
+            "standardized_terms": standardized_results
+        }
+    except Exception as e:
+        error_msg = f"医疗术语标准化过程中发生错误: {str(e)}"
+        logger.error(error_msg)
+        raise HTTPException(status_code=500, detail=error_msg)
+
+# API 端点：金融术语标准化
+@app.post("/api/std/finance")
+async def finance_standardization(input: TextInput):
+    """
+    金融术语标准化API端点
+    将输入的金融文本中的术语标准化为标准金融术语
+    
+    Args:
+        input: TextInput - 包含输入文本和配置选项的请求体
+            input.text: 要标准化的金融文本
+            input.embeddingOptions: 向量数据库配置选项
+                provider: 嵌入模型提供商 (huggingface/openai/bedrock)
+                model: 嵌入模型名称
+                dbName: 向量数据库名称
+                collectionName: 集合名称
+    
+    Returns:
+        dict: 包含标准化结果的响应
+            message: 处理状态消息
+            original_text: 原始输入文本
+            standardized_terms: 标准化后的术语列表，每个术语包含:
+                term: 标准金融术语
+                category: 术语类别
+                distance: 相似度距离（值越小表示越相似）
+    
+    Raises:
+        HTTPException: 处理过程中发生错误时抛出
+    """
+    try:
+        # 记录请求信息
+        logger.info(f"收到金融术语标准化请求: 文本='{input.text}', 嵌入配置={input.embeddingOptions}")
+
+        # 初始化金融标准化服务
+        logger.info(f"初始化金融标准化服务: 提供商={input.embeddingOptions.provider}, 模型={input.embeddingOptions.model}")
+        finance_std_service = FinanceStdService(
+            provider=input.embeddingOptions.provider,
+            model=input.embeddingOptions.model,
+            db_path=f"db/{input.embeddingOptions.dbName}.db",
+            collection_name=input.embeddingOptions.collectionName
+        )
+
+        # 标准化输入文本
+        logger.info(f"开始标准化金融术语: '{input.text}'")
+        std_result = finance_std_service.search_similar_terms(input.text)
+        logger.info(f"金融术语标准化完成，找到 {len(std_result)} 个相似术语")
 
         return {
-            "message": f"{len(entities)} medical terms have been recognized and standardized",
+            "message": "金融术语标准化成功完成",
+            "original_text": input.text,
+            "standardized_terms": std_result
+        }
+    except Exception as e:
+        error_msg = f"金融术语标准化过程中发生错误: {str(e)}"
+        logger.error(error_msg)
+        raise HTTPException(status_code=500, detail=error_msg)
+
+# API 端点：术语标准化（兼容旧版）
+@app.post("/api/std")
+async def standardization(input: TextInput):
+    """
+    术语标准化API端点（兼容旧版）
+    此端点为兼容旧版请求保留，默认处理医疗术语标准化
+    
+    Args:
+        input: TextInput - 包含输入文本和配置选项的请求体
+    
+    Returns:
+        dict: 包含标准化结果的响应
+    
+    Raises:
+        HTTPException: 处理过程中发生错误时抛出
+    """
+    try:
+        # 记录请求信息
+        logger.info(f"收到术语标准化请求（兼容旧版）: 文本='{input.text}', 选项={input.options}, 嵌入配置={input.embeddingOptions}")
+
+        # 配置术语类型
+        all_medical_terms = input.options.pop('allMedicalTerms', False)
+        term_types = {'allMedicalTerms': all_medical_terms}
+        logger.debug(f"术语类型配置: {term_types}")
+
+        # 进行命名实体识别
+        logger.info(f"开始命名实体识别")
+        ner_results = ner_service.process(input.text, input.options, term_types)
+        logger.info(f"命名实体识别完成")
+
+        # 初始化标准化服务
+        logger.info(f"初始化医疗标准化服务: 提供商={input.embeddingOptions.provider}, 模型={input.embeddingOptions.model}")
+        standardization_service = StdService(
+            provider=input.embeddingOptions.provider,
+            model=input.embeddingOptions.model,
+            db_path=f"db/{input.embeddingOptions.dbName}.db",
+            collection_name=input.embeddingOptions.collectionName
+        )
+
+        # 获取识别到的实体
+        entities = ner_results.get('entities', [])
+        if not entities:
+            logger.warning(f"未识别到任何医疗术语")
+            return {"message": "未识别到任何医疗术语", "standardized_terms": []}
+
+        # 标准化每个实体
+        logger.info(f"开始标准化 {len(entities)} 个识别到的实体")
+        standardized_results = []
+        for entity in entities:
+            std_result = standardization_service.search_similar_terms(entity['word'])
+            standardized_results.append({
+                "original_term": entity['word'],
+                "entity_group": entity['entity_group'],
+                "standardized_results": std_result
+            })
+            logger.debug(f"标准化实体 '{entity['word']}' 完成")
+
+        logger.info(f"医疗术语标准化完成，共处理 {len(entities)} 个术语")
+        return {
+            "message": f"已识别并标准化 {len(entities)} 个医疗术语",
             "standardized_terms": standardized_results
         }
 
     except Exception as e:
-        logger.error(f"Error in standardization processing: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        error_msg = f"术语标准化处理过程中发生错误: {str(e)}"
+        logger.error(error_msg)
+        raise HTTPException(status_code=500, detail=error_msg)
 
 # API 端点：命名实体识别
 @app.post("/api/ner")

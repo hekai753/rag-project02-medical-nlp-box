@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!-- 工具箱主体 -->
+  <rect x="40" y="60" width="160" height="140" rx="8" ry="8" fill="#3b82f6"/>
+  <rect x="45" y="65" width="150" height="130" rx="5" ry="5" fill="#60a5fa"/>
+  
+  <!-- 工具箱顶部 -->
+  <rect x="40" y="40" width="160" height="20" rx="4" ry="4" fill="#2563eb"/>
+  <rect x="60" y="30" width="120" height="10" rx="2" ry="2" fill="#1d4ed8"/>
+  
+  <!-- 医疗元素 - 听诊器 -->
+  <circle cx="80" cy="100" r="15" fill="#10b981"/>
+  <path d="M80 115 C80 125 100 130 100 140 L100 160" stroke="#10b981" stroke-width="3" fill="none"/>
+  <path d="M100 140 L120 145" stroke="#10b981" stroke-width="3" fill="none"/>
+  
+  <!-- 金融元素 - 美元符号 -->
+  <path d="M140 100 L140 110 C140 115 155 115 155 110 L155 100 M140 120 L140 140 M155 120 L155 140 M140 100 L155 100 M140 140 L155 140" stroke="#f59e0b" stroke-width="3" fill="none"/>
+  
+  <!-- 文档元素 - 代表RAG -->
+  <rect x="180" y="90" width="15" height="20" rx="2" ry="2" fill="#8b5cf6"/>
+  <rect x="175" y="115" width="25" height="15" rx="2" ry="2" fill="#a78bfa"/>
+  <rect x="170" y="135" width="35" height="10" rx="2" ry="2" fill="#c4b5fd"/>
+  
+  <!-- 工具箱把手 -->
+  <rect x="90" y="40" width="60" height="15" rx="7" ry="7" fill="#94a3b8"/>
+</svg>
