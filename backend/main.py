@@ -8,13 +8,16 @@ from services.corr_service import CorrService
 from services.gen_service import GenService
 from services.finance_std_service import FinanceStdService
 from services.finance_ner_service import FinanceNERService
+from services.text2sql_service import Text2SQLService  # 添加这一行
 from typing import List, Dict, Optional, Literal, Union, Any
+from dotenv import load_dotenv
+import os
 import logging
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
+load_dotenv()
 # 创建 FastAPI 应用
 app = FastAPI()
 
@@ -165,6 +168,20 @@ class GenInput(BaseInputModel):
         default="generate_medical_note",
         description="生成方法"
     )
+
+# 添加Text2SQL输入模型
+class Text2SQLInput(BaseModel):
+    """Text2SQL输入模型"""
+    question: str = Field(..., description="自然语言问题")
+    expected_sql: Optional[str] = Field(None, description="期望的SQL语句（用于评估）")
+    db_config: Optional[Dict[str, str]] = Field(None, description="数据库配置")
+
+# 初始化Text2SQL服务
+DB_URL = os.getenv(
+    "SAKILA_DB_URL",
+    "mysql+pymysql://root:password@localhost:3306/sakila"
+)
+text2sql_service = Text2SQLService(db_url=DB_URL)
 
 # API 端点：金融命名实体识别
 @app.post("/api/ner/finance")
@@ -479,6 +496,34 @@ async def generate_medical_content(input: GenInput):
     except Exception as e:
         logger.error(f"Error in medical content generation: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
+
+# API 端点：自然语言转SQL
+@app.post("/api/text2sql")
+async def text_to_sql(input: Text2SQLInput):
+    """
+    自然语言转SQL API端点
+    将自然语言问题转换为SQL查询语句
+    
+    Args:
+        input: Text2SQLInput - 包含自然语言问题和可选的期望SQL的请求体
+    
+    Returns:
+        dict: 包含生成的SQL和评估结果的响应
+    """
+    try:
+        logger.info(f"收到自然语言转SQL请求: 问题='{input.question}'")
+        
+        # 处理自然语言到SQL的转换
+        result = text2sql_service.process(input.question, input.expected_sql)
+        
+        return {
+            "success": True,
+            "data": result,
+            "message": "自然语言转SQL处理成功"
+        }
+    except Exception as e:
+        logger.error(f"自然语言转SQL处理失败: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"自然语言转SQL处理失败: {str(e)}")
 
 # 启动服务器
 if __name__ == "__main__":

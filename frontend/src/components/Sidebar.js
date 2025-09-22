@@ -6,18 +6,20 @@ import {
   BookOpen,
   FileEdit,
   FileText,
-  DollarSign
+  DollarSign,
+  Database,
+  BarChart
 } from 'lucide-react';
 
 const Sidebar = ({ width }) => {
   return (
-    <div className="bg-white shadow-lg" style={{ width: `${width}px` }}>
-      <div className="p-5">
+    <div className="bg-white shadow-lg flex flex-col" style={{ width: `${width}px` }}>
+      <div className="p-5 flex-shrink-0">
         <img src="/images/rag-toolbox-icon.svg" alt="RAG综合工具箱图标" className="w-16 h-16 mx-auto mb-4" />
         <h1 className="text-xl font-bold mb-2">RAG综合工具箱</h1>
         <p className="text-sm text-gray-600 mb-4">强大的医疗和金融智能处理工具集</p>
       </div>
-      <nav className="mt-5">
+      <nav className="flex-grow overflow-y-auto mt-5">
         <h2 className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b">医疗工具</h2>
         <Link to="/ner" className="flex items-center p-3 text-gray-700 hover:bg-gray-100">
           <Stethoscope className="mr-3" /> 医疗命名实体识别
@@ -41,6 +43,14 @@ const Sidebar = ({ width }) => {
         </Link>
         <Link to="/finance-ner" className="flex items-center p-3 text-gray-700 hover:bg-gray-100">
           <DollarSign className="mr-3" /> 金融命名实体识别
+        </Link>
+
+        <h2 className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b mt-6">数据工具</h2>
+        <Link to="/text2sql" className="flex items-center p-3 text-gray-700 hover:bg-gray-100">
+          <Database className="mr-3" /> 自然语言转SQL
+        </Link>
+        <Link to="/text2sql-eval" className="flex items-center p-3 text-gray-700 hover:bg-gray-100">
+          <BarChart className="mr-3" /> SQL生成评估
         </Link>
       </nav>
     </div>

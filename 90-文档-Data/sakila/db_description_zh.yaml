@@ -1,0 +1,88 @@
+actor:
+  actor_id: 主键。每个演员的唯一标识符。
+  first_name: 演员的名字。
+  last_name: 演员的姓氏。
+  last_update: 此记录最后一次更新的时间戳。
+address:
+  address: 街道地址。
+  address2: 附加地址信息（可选）。
+  address_id: 主键。每个地址记录的唯一标识符。
+  city_id: 指向城市表的外键。
+  district: 区域或州名。
+  last_update: 此记录最后一次更新的时间戳。
+  location: 地理位置（几何类型）。
+  phone: 联系电话号码。
+  postal_code: 邮政编码或ZIP编码。
+category:
+  category_id: 主键。每个类别的唯一标识符。
+  last_update: 此记录最后一次更新的时间戳。
+  name: 类别名称（例如：动作片、喜剧片）。
+city:
+  city: 城市名称。
+  city_id: 主键。每个城市的唯一标识符。
+  country_id: 指向国家表的外键。
+  last_update: 此记录最后一次更新的时间戳。
+country:
+  country: 国家名称。
+  country_id: 主键。每个国家的唯一标识符。
+  last_update: 此记录最后一次更新的时间戳。
+customer:
+  active: 指示客户是否活跃（1）或非活跃（0）。
+  address_id: 指向地址表的外键。
+  create_date: 客户账户创建的日期。
+  customer_id: 主键。每个客户的唯一标识符。
+  email: 客户的电子邮件地址。
+  first_name: 客户的名字。
+  last_name: 客户的姓氏。
+  last_update: 此记录最后一次更新的时间戳。
+  store_id: 指向客户注册商店的外键。
+film:
+  description: 电影的简要描述或剧情简介。
+  film_id: 主键。每部电影的唯一标识符。
+  language_id: 指向语言表的外键。
+  last_update: 此记录最后一次更新的时间戳。
+  length: 电影的时长（分钟）。
+  original_language_id: 原始语言的外键（如适用）。
+  rating: MPAA评级（例如：G、PG-13）。
+  release_year: 电影发行年份。
+  rental_duration: 默认租赁期限（天数）。
+  rental_rate: 租赁费用。
+  replacement_cost: 替换电影的成本。
+  title: 电影标题。
+inventory:
+  film_id: 指向库存中可用电影的外键。
+  inventory_id: 主键。每个库存项目的唯一标识符。
+  last_update: 此记录最后一次更新的时间戳。
+  store_id: 指向持有库存的商店的外键。
+payment:
+  amount: 付款金额（美元）。
+  customer_id: 指向付款客户的外键。
+  last_update: 此记录最后一次更新的时间戳。
+  payment_date: 付款日期和时间。
+  payment_id: 主键。每笔付款交易的唯一标识符。
+  rental_id: 指向付款所对应租赁的外键。
+  staff_id: 指向处理付款的员工的外键。
+rental:
+  customer_id: 指向租赁电影的客户的外键。
+  inventory_id: 指向租赁物品的外键。
+  last_update: 此记录最后一次更新的时间戳。
+  rental_date: 租赁开始的日期和时间。
+  rental_id: 主键。每笔租赁交易的唯一标识符。
+  return_date: 电影归还的日期和时间。
+  staff_id: 指向处理租赁的员工的外键。
+staff:
+  active: 指示员工当前是否在职（1）或不在职（0）。
+  address_id: 指向地址表的外键。
+  email: 员工电子邮件地址。
+  first_name: 员工的名字。
+  last_name: 员工的姓氏。
+  last_update: 此记录最后一次更新的时间戳。
+  picture: 员工照片的二进制图像数据。
+  staff_id: 主键。每个员工的唯一标识符。
+  store_id: 指向员工工作商店的外键。
+  username: 员工登录用户名。
+store:
+  address_id: 指向地址表的外键。
+  last_update: 此记录最后一次更新的时间戳。
+  manager_staff_id: 指向管理商店的员工的外键。
+  store_id: 主键。每个商店的唯一标识符。

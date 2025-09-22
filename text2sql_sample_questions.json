@@ -1,0 +1,105 @@
+{
+  "timestamp": "2025-09-22T10:00:00Z",
+  "questions": [
+    {
+      "id": 1,
+      "question": "列出所有演员的名字和姓氏",
+      "expectedSql": "SELECT first_name, last_name FROM actor;"
+    },
+    {
+      "id": 2,
+      "question": "找出所有电影的标题和发布年份",
+      "expectedSql": "SELECT title, release_year FROM film;"
+    },
+    {
+      "id": 3,
+      "question": "显示所有客户的姓名和电子邮件地址",
+      "expectedSql": "SELECT first_name, last_name, email FROM customer;"
+    },
+    {
+      "id": 4,
+      "question": "列出所有商店的地址信息",
+      "expectedSql": "SELECT address FROM store;"
+    },
+    {
+      "id": 5,
+      "question": "找出所有影片的描述信息",
+      "expectedSql": "SELECT description FROM film;"
+    },
+    {
+      "id": 6,
+      "question": "显示所有员工的姓名和电话号码",
+      "expectedSql": "SELECT first_name, last_name, phone FROM staff;"
+    },
+    {
+      "id": 7,
+      "question": "列出所有类别的名称",
+      "expectedSql": "SELECT name FROM category;"
+    },
+    {
+      "id": 8,
+      "question": "找出所有语言的名称",
+      "expectedSql": "SELECT name FROM language;"
+    },
+    {
+      "id": 9,
+      "question": "显示所有国家的名称",
+      "expectedSql": "SELECT country FROM country;"
+    },
+    {
+      "id": 10,
+      "question": "列出所有城市的名称",
+      "expectedSql": "SELECT city FROM city;"
+    },
+    {
+      "id": 11,
+      "question": "找出租金价格低于1美元的所有影片",
+      "expectedSql": "SELECT title, rental_rate FROM film WHERE rental_rate < 1.00;"
+    },
+    {
+      "id": 12,
+      "question": "显示评分等级为PG的所有电影",
+      "expectedSql": "SELECT title, rating FROM film WHERE rating = 'PG';"
+    },
+    {
+      "id": 13,
+      "question": "列出持续时间超过120分钟的所有影片",
+      "expectedSql": "SELECT title, length FROM film WHERE length > 120;"
+    },
+    {
+      "id": 14,
+      "question": "找出替换成本高于20美元的所有影片",
+      "expectedSql": "SELECT title, replacement_cost FROM film WHERE replacement_cost > 20.00;"
+    },
+    {
+      "id": 15,
+      "question": "显示库存数量大于5的所有影片",
+      "expectedSql": "SELECT f.title, COUNT(i.inventory_id) AS inventory_count FROM film f JOIN inventory i ON f.film_id = i.film_id GROUP BY f.film_id, f.title HAVING COUNT(i.inventory_id) > 5;"
+    },
+    {
+      "id": 16,
+      "question": "列出2005年之后发布的所有电影",
+      "expectedSql": "SELECT title, release_year FROM film WHERE release_year > 2005;"
+    },
+    {
+      "id": 17,
+      "question": "找出特殊功能包含'Deleted Scenes'的所有影片",
+      "expectedSql": "SELECT title, special_features FROM film WHERE special_features LIKE '%Deleted Scenes%';"
+    },
+    {
+      "id": 18,
+      "question": "显示所有活跃客户的姓名和创建日期",
+      "expectedSql": "SELECT first_name, last_name, create_date FROM customer WHERE active = 1;"
+    },
+    {
+      "id": 19,
+      "question": "列出所有地址在'Alberta'地区的客户",
+      "expectedSql": "SELECT c.first_name, c.last_name, a.district FROM customer c JOIN address a ON c.address_id = a.address_id WHERE a.district = 'Alberta';"
+    },
+    {
+      "id": 20,
+      "question": "找出租金期超过5天的所有影片",
+      "expectedSql": "SELECT title, rental_duration FROM film WHERE rental_duration > 5;"
+    }
+  ]
+}

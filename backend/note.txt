@@ -3,7 +3,7 @@
 安装包：pip install -r requirements.txt
 
 conda create -n rag-project02  python=3.10.12
-conda activate rag-project02
+conda activate rag-project02-test
 
 pip uninstall torch torchvision torchaudio -y
 pip cache purge

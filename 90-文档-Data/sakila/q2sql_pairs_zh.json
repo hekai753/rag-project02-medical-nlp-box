@@ -1,0 +1,146 @@
+[
+  {
+    "question": "列出所有演员及其ID和姓名。",
+    "sql": "SELECT actor_id, first_name, last_name FROM actor;"
+  },
+  {
+    "question": "添加一个名为'John Doe'的新演员。",
+    "sql": "INSERT INTO actor (first_name, last_name) VALUES ('John', 'Doe');"
+  },
+  {
+    "question": "将ID为1的演员姓氏更新为'Smith'。",
+    "sql": "UPDATE actor SET last_name = 'Smith' WHERE actor_id = 1;"
+  },
+  {
+    "question": "删除ID为2的演员。",
+    "sql": "DELETE FROM actor WHERE actor_id = 2;"
+  },
+  {
+    "question": "显示所有电影及其描述。",
+    "sql": "SELECT film_id, title, description FROM film;"
+  },
+  {
+    "question": "插入一部标题为'New Movie'的语言为1的新电影。",
+    "sql": "INSERT INTO film (title, language_id) VALUES ('New Movie', 1);"
+  },
+  {
+    "question": "将电影ID 3的评级更改为'PG-13'。",
+    "sql": "UPDATE film SET rating = 'PG-13' WHERE film_id = 3;"
+  },
+  {
+    "question": "删除ID为4的电影。",
+    "sql": "DELETE FROM film WHERE film_id = 4;"
+  },
+  {
+    "question": "检索所有类别。",
+    "sql": "SELECT category_id, name FROM category;"
+  },
+  {
+    "question": "添加一个新类别'恐怖片'。",
+    "sql": "INSERT INTO category (name) VALUES ('恐怖片');"
+  },
+  {
+    "question": "将ID为5的类别重命名为'惊悚片'。",
+    "sql": "UPDATE category SET name = '惊悚片' WHERE category_id = 5;"
+  },
+  {
+    "question": "删除ID为6的类别。",
+    "sql": "DELETE FROM category WHERE category_id = 6;"
+  },
+  {
+    "question": "列出所有客户及其商店和电子邮件。",
+    "sql": "SELECT customer_id, store_id, email FROM customer;"
+  },
+  {
+    "question": "为商店1创建一个名为'Alice Brown'的新客户。",
+    "sql": "INSERT INTO customer (store_id, first_name, last_name, create_date, address_id, active) VALUES (1, 'Alice', 'Brown', NOW(), 1, 1);"
+  },
+  {
+    "question": "将客户ID 10的电子邮件更新为'newemail@example.com'。",
+    "sql": "UPDATE customer SET email = 'newemail@example.com' WHERE customer_id = 10;"
+  },
+  {
+    "question": "删除ID为11的客户。",
+    "sql": "DELETE FROM customer WHERE customer_id = 11;"
+  },
+  {
+    "question": "显示电影ID 5的库存项目。",
+    "sql": "SELECT inventory_id, film_id, store_id FROM inventory WHERE film_id = 5;"
+  },
+  {
+    "question": "为商店2中的电影5添加新的库存项目。",
+    "sql": "INSERT INTO inventory (film_id, store_id) VALUES (5, 2);"
+  },
+  {
+    "question": "将库存ID 20的商店更新为商店3。",
+    "sql": "UPDATE inventory SET store_id = 3 WHERE inventory_id = 20;"
+  },
+  {
+    "question": "删除ID为21的库存记录。",
+    "sql": "DELETE FROM inventory WHERE inventory_id = 21;"
+  },
+  {
+    "question": "列出最近的租赁记录，包括租赁日期和客户。",
+    "sql": "SELECT rental_id, rental_date, customer_id FROM rental ORDER BY rental_date DESC LIMIT 10;"
+  },
+  {
+    "question": "为客户5的库存15记录新的租赁。",
+    "sql": "INSERT INTO rental (rental_date, inventory_id, customer_id, staff_id) VALUES (NOW(), 15, 5, 1);"
+  },
+  {
+    "question": "将租赁ID 3的归还日期更新为当前时间。",
+    "sql": "UPDATE rental SET return_date = NOW() WHERE rental_id = 3;"
+  },
+  {
+    "question": "删除ID为4的租赁记录。",
+    "sql": "DELETE FROM rental WHERE rental_id = 4;"
+  },
+  {
+    "question": "显示所有付款记录，包括金额和日期。",
+    "sql": "SELECT payment_id, customer_id, amount, payment_date FROM payment;"
+  },
+  {
+    "question": "为客户5的租赁3添加9.99美元的付款。",
+    "sql": "INSERT INTO payment (customer_id, staff_id, rental_id, amount, payment_date) VALUES (5, 1, 3, 9.99, NOW());"
+  },
+  {
+    "question": "将付款ID 6的金额更改为12.50。",
+    "sql": "UPDATE payment SET amount = 12.50 WHERE payment_id = 6;"
+  },
+  {
+    "question": "删除ID为7的付款记录。",
+    "sql": "DELETE FROM payment WHERE payment_id = 7;"
+  },
+  {
+    "question": "列出所有员工及其姓名和电子邮件。",
+    "sql": "SELECT staff_id, first_name, last_name, email FROM staff;"
+  },
+  {
+    "question": "在商店1雇佣一名新员工'Bob Lee'。",
+    "sql": "INSERT INTO staff (first_name, last_name, address_id, store_id, active, username) VALUES ('Bob', 'Lee', 1, 1, 1, 'boblee');"
+  },
+  {
+    "question": "将ID为2的员工设为非活跃状态。",
+    "sql": "UPDATE staff SET active = 0 WHERE staff_id = 2;"
+  },
+  {
+    "question": "删除ID为3的员工。",
+    "sql": "DELETE FROM staff WHERE staff_id = 3;"
+  },
+  {
+    "question": "显示所有商店及其经理和地址。",
+    "sql": "SELECT store_id, manager_staff_id, address_id FROM store;"
+  },
+  {
+    "question": "在地址3开设一个由经理2管理的新商店。",
+    "sql": "INSERT INTO store (manager_staff_id, address_id) VALUES (2, 3);"
+  },
+  {
+    "question": "将商店ID 2的经理更改为员工ID 4。",
+    "sql": "UPDATE store SET manager_staff_id = 4 WHERE store_id = 2;"
+  },
+  {
+    "question": "关闭（删除）ID为3的商店。",
+    "sql": "DELETE FROM store WHERE store_id = 3;"
+  }
+]

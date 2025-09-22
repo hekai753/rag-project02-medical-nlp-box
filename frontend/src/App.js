@@ -8,6 +8,8 @@ import AbbrPage from './pages/AbbrPage';
 import GenPage from './pages/GenPage';
 import FinanceStdPage from './pages/FinanceStdPage';
 import FinanceNERPage from './pages/FinanceNERPage';
+import Text2SQLPage from './pages/Text2SQLPage';
+import Text2SQLEvalPage from './pages/Text2SQLEvalPage'; // 添加这一行
 
 const WelcomePage = () => {
   return (
@@ -61,6 +63,8 @@ const App = () => {
             <Route path="/gen" element={<GenPage />} />
             <Route path="/finance-stand" element={<FinanceStdPage />} />
             <Route path="/finance-ner" element={<FinanceNERPage />} />
+            <Route path="/text2sql" element={<Text2SQLPage />} />
+            <Route path="/text2sql-eval" element={<Text2SQLEvalPage />} /> {/* 添加这一行 */}
           </Routes>
         </main>
       </div>
